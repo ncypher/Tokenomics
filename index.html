@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokenomics</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#555c61,#9fb0b9);--red:light-dark(#e3120b,#ff5a4f);--panel:light-dark(#e3ecf0,#1a2830);--rule:light-dark(#d4dde2,#2a3c46)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:500;font-size:14px;padding:4px 10px;margin-bottom:14px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+p{max-width:64ch;color:var(--mute);font-size:18px}
+.list{display:grid;gap:14px;margin-top:32px}
+a.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--panel);padding:20px;color:inherit;text-decoration:none;border:1px solid transparent}
+a.card:hover,a.card:focus-visible{border-color:var(--ink);outline:none}
+.n{font:600 40px "Source Serif 4",Georgia,serif;color:var(--red)}
+a.card h2{font-size:24px}
+a.card span{color:var(--mute);font-size:15px}
+footer{margin-top:40px;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tab">Tokenomics</span>
+  <h1>What you actually get when you pay for tokens</h1>
+  <p>Illustrations for making LLM pricing tangible: how big a million tokens is, what each meter charges for, and why agent sessions cost what they do.</p>
+  <div class="list">
+    <a class="card" href="million-tokens/">
+      <div class="n">1</div>
+      <div><h2>A million tokens</h2><span>1,000 squares, familiar books for scale, what a dollar buys, and an agent-session cost calculator.</span></div>
+    </a>
+  </div>
+  <footer>By Tom Harwood · <a href="https://github.com/ncypher/Tokenomics" style="color:inherit">source on GitHub</a></footer>
+</div>
+</body>
+</html>

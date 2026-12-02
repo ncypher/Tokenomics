@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Million Tokens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer with a newspaper graphics-desk finish
+   IDEA a printed ledger page: one million tokens laid out as 1,000 paper slips you can count
+   PICTURE a 1,000-cell grid (each cell = 1,000 tokens) that fills with familiar yardsticks
+   COLOUR white, ink #121212, red #e3120b for the selection, slate #2e6f8e for cache, pale #e3ecf0 panels
+   TYPE Source Serif 4 600 display + Inter
+   LAYOUT laptop: headline full width, grid left / readout right; phone: headline, grid, chips, readout */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#555c61,#9fb0b9);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#6fb6d6);--panel:light-dark(#e3ecf0,#1a2830);--cell:light-dark(#dfe6ea,#22333c);--rule:light-dark(#d4dde2,#2a3c46)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px);max-width:22ch}
+h2{font-size:clamp(24px,3vw,34px);max-width:28ch}
+p{margin:.6em 0;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;margin-bottom:14px}
+.lede{font-size:18px;color:var(--mute);margin-top:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:2px}
+.grid i{aspect-ratio:1;background:var(--cell);border-radius:1px;transition:background .25s}
+.grid i.on{background:var(--red)}
+.grid i.half{background:linear-gradient(90deg,var(--red) var(--p),var(--cell) var(--p))}
+.cap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:22px;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.read{background:var(--panel);padding:20px}
+.big{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(34px,5vw,56px);font-weight:700;line-height:1;letter-spacing:-.02em}
+.read .what{font-size:17px;margin:10px 0 14px}
+.costs{display:grid;gap:0}
+.costs div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--rule);font-size:15px}
+.costs b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute)}
+.alt{background:var(--panel)}
+.bars{margin-top:22px;display:grid;gap:18px}
+.bar .lab{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:6px}
+.bar .lab b{white-space:nowrap}
+.track{height:34px;background:var(--bg);position:relative}
+.fill{height:100%;background:var(--red)}
+.fill.c{background:var(--slate)}
+.fill.o{background:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:24px}
+.calc{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,3vw,36px);margin-top:24px;align-items:start}
+.ctl{display:grid;gap:14px}
+.ctl label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.ctl .row{display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--red);height:28px}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.prices input{width:100%;font:16px Inter,sans-serif;padding:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.preset{display:flex;flex-wrap:wrap;gap:8px}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-bottom:14px}
+.tot div{border-top:3px solid var(--ink);padding-top:6px}
+.tot div.r{border-color:var(--red)}.tot div.s{border-color:var(--slate)}
+.tot b{display:block;font:700 28px "Source Serif 4",Georgia,serif;white-space:nowrap}
+.tot span{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.hero,.calc,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(25,minmax(0,1fr));gap:1.5px}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.grid i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <span class="tab">Tokenomics, no. 1</span>
+  <h1>A million tokens is about one King James Bible, and reading it costs 15 cents</h1>
+  <p class="lede">Each square below is 1,000 tokens, about 750 words or a page and a half of dense text. The whole grid is one million. Pick something familiar to see how much of the grid it fills.</p>
+
+  <div class="hero">
+    <div>
+      <div class="grid" id="grid" role="img" aria-label="Grid of 1,000 squares, each 1,000 tokens"></div>
+      <div class="cap"><span>1 square = 1,000 tokens ≈ 750 words</span><span>Whole grid = 1,000,000 tokens</span></div>
+    </div>
+    <div>
+      <div class="chips" id="chips"></div>
+      <div class="read" aria-live="polite">
+        <div class="big" id="rTok"></div>
+        <div class="what" id="rWhat"></div>
+        <div class="costs">
+          <div><span>Read it (input)</span><b id="cIn"></b></div>
+          <div><span>Re-read it from cache</span><b id="cCa"></b></div>
+          <div><span>Write it (output)</span><b id="cOut"></b></div>
+        </div>
+        <p class="note" id="rNote"></p>
+      </div>
+    </div>
+  </div>
+</div></header>
+
+<section class="band alt"><div class="wrap">
+  <h2>The same dollar buys 50 novels of reading, 500 of re-reading, and 12 of writing</h2>
+  <p>A model charges three different rates. Input is what you send it. Output is what it writes back, and writing is slow, so it costs 4× more. Cached input is text it has seen moments ago and kept warm: the same words, a tenth of the price.</p>
+  <div class="bars" id="bars"></div>
+  <p class="note">Prices from Tom's example listing: $0.15 input, $0.60 output, $0.015 cached input, per million tokens. A novel here = 100,000 words ≈ 133,000 tokens.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>In an agent session, re-sending the context is the whole bill</h2>
+  <p>Every turn, the agent sends the entire conversation again: instructions, files it read, every earlier reply. The context grows, so each turn costs more than the last. Caching is what keeps that affordable, and it only works while the start of the context stays unchanged.</p>
+  <div class="calc">
+    <div class="ctl">
+      <label for="base"><span class="row">Starting context <output id="oBase"></output></span><input id="base" type="range" min="2000" max="200000" step="1000" value="30000"></label>
+      <label for="grow"><span class="row">Added per turn <output id="oGrow"></output></span><input id="grow" type="range" min="0" max="20000" step="500" value="2000"></label>
+      <label for="turns"><span class="row">Turns <output id="oTurns"></output></span><input id="turns" type="range" min="1" max="200" step="1" value="60"></label>
+      <label for="outp"><span class="row">Written per turn <output id="oOut"></output></span><input id="outp" type="range" min="100" max="8000" step="100" value="800"></label>
+      <label for="hit"><span class="row">Cache hit rate <output id="oHit"></output></span><input id="hit" type="range" min="0" max="99" step="1" value="90"></label>
+      <div>
+        <div class="row" style="font-size:14px;font-weight:500;margin-bottom:6px">Price per million tokens</div>
+        <div class="prices">
+          <label for="pIn" style="font-size:13px">Input $<input id="pIn" type="number" step="0.001" min="0" value="0.15"></label>
+          <label for="pCa" style="font-size:13px">Cached $<input id="pCa" type="number" step="0.001" min="0" value="0.015"></label>
+          <label for="pOut" style="font-size:13px">Output $<input id="pOut" type="number" step="0.001" min="0" value="0.60"></label>
+        </div>
+      </div>
+      <div class="preset">
+        <button class="chip" type="button" id="prA">Tom's example</button>
+        <button class="chip" type="button" id="prB">Frontier-priced (illustrative)</button>
+        <button class="chip" type="button" id="prR">Reset</button>
+      </div>
+    </div>
+    <div>
+      <div class="tot">
+        <div class="r"><span>Without cache</span><b id="tNo"></b></div>
+        <div class="s"><span>With cache</span><b id="tYes"></b></div>
+        <div><span>Tokens sent in total</span><b id="tTok"></b></div>
+      </div>
+      <div class="fig"><svg id="chart" aria-label="Cumulative cost per turn, with and without caching"></svg></div>
+      <p class="note" id="worked"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Rules of thumb for one million tokens</h2>
+  <div class="two">
+    <div class="scroll"><table>
+      <thead><tr><th>One million tokens is about</th><th style="text-align:right">How</th></tr></thead>
+      <tbody>
+        <tr><td>750,000 English words</td><td class="n">0.75 words/token</td></tr>
+        <tr><td>1,500 single-spaced pages</td><td class="n">500 words/page</td></tr>
+        <tr><td>2,500 paperback pages, or 7–8 novels</td><td class="n">300 words/page</td></tr>
+        <tr><td>83 hours of someone talking</td><td class="n">150 words/min</td></tr>
+        <tr><td>70,000–120,000 lines of code</td><td class="n">8–14 tokens/line</td></tr>
+        <tr><td>20,000 typical emails</td><td class="n">~50 tokens each</td></tr>
+      </tbody>
+    </table></div>
+    <div>
+      <p><b>Two corrections to the search snippet.</b> It put 1M tokens at 25–30k lines of code and 10 hours of audio. Both are low by a lot: code runs roughly 10 tokens a line, so it's closer to 100k lines, and 10 hours of talk is only about 120k tokens.</p>
+      <p><b>Tokens aren't words.</b> Common words are one token; rare words, names, numbers and code split into several. Other languages often take more tokens per word, and every model family has its own tokenizer, so treat these as ±20%.</p>
+      <p><b>Cache fine print.</b> Some providers also charge extra to write text into the cache, and cached text expires after minutes of inactivity. Check each listing.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap"><a href="../" style="color:inherit">All Tokenomics illustrations</a> · Book lengths are approximate public word counts converted at 0.75 words per token. Prices are an example listing, not a quote.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const P={in:.15,ca:.015,out:.60};
+const Y=[
+ {k:"tweet",n:"A tweet",t:50,d:"about 40 words. It doesn't fill even one square."},
+ {k:"hobbit",n:"The Hobbit",t:127000,d:"about 95,000 words, a single paperback."},
+ {k:"moby",n:"Moby-Dick",t:280000,d:"about 210,000 words."},
+ {k:"lotr",n:"Lord of the Rings",t:640000,d:"the trilogy, about 480,000 words."},
+ {k:"war",n:"War and Peace",t:780000,d:"about 587,000 words."},
+ {k:"talk",n:"83 hours of talk",t:1000000,d:"two full work weeks of someone speaking non-stop."},
+ {k:"bible",n:"King James Bible",t:1040000,d:"about 783,000 words. Just over the grid."},
+ {k:"hp",n:"All 7 Harry Potter",t:1450000,d:"about 1.08 million words. Needs almost one and a half grids."}
+];
+const fmtT=t=>t>=1e6?(t/1e6).toFixed(t%1e6?2:0).replace(/\.?0+$/,"")+"M":t>=1000?Math.round(t/1000)+"k":String(t);
+const money=v=>v<0.01?(v*100).toFixed(v<0.001?3:2)+"¢":"$"+v.toFixed(v<1?3:2);
+const g=$("grid");g.innerHTML=Array.from({length:1000},()=>"<i></i>").join("");
+const cells=[...g.children];
+$("chips").innerHTML=Y.map(y=>`<button class="chip" type="button" data-k="${y.k}" aria-pressed="false">${y.n}</button>`).join("");
+function pick(k){
+ const y=Y.find(v=>v.k===k);
+ document.querySelectorAll("#chips .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));
+ const sq=y.t/1000,full=Math.floor(Math.min(sq,1000));
+ cells.forEach((c,i)=>{c.className=i<full?"on":"";c.style.removeProperty("--p")});
+ if(sq<1000&&sq%1>0){const c=cells[full];c.className="half";c.style.setProperty("--p",Math.max(8,(sq%1)*100)+"%")}
+ $("rTok").textContent=fmtT(y.t)+" tokens";
+ $("rWhat").textContent=y.n+": "+y.d;
+ $("cIn").textContent=money(y.t/1e6*P.in);
+ $("cCa").textContent=money(y.t/1e6*P.ca);
+ $("cOut").textContent=money(y.t/1e6*P.out);
+ $("rNote").textContent=sq>1000?`Overflows the grid by ${Math.round(sq-1000).toLocaleString()} squares.`:sq<1?"Shown as a sliver of the first square.":`Fills ${Math.round(sq).toLocaleString()} of 1,000 squares.`;
+}
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)pick(b.dataset.k)});
+pick("bible");
+
+const novel=133000,rows=[
+ {n:"Re-reading (cached input)",p:P.ca,c:"c"},
+ {n:"Reading (input)",p:P.in,c:""},
+ {n:"Writing (output)",p:P.out,c:"o"}];
+const maxN=1e6/P.ca/novel;
+$("bars").innerHTML=rows.map(r=>{const nov=1e6/r.p/novel;return `<div class="bar"><div class="lab"><span>${r.n} at $${r.p} per million</span><b>${nov>=20?Math.round(nov):nov.toFixed(1)} novels per $1</b></div><div class="track"><div class="fill ${r.c}" style="width:${Math.max(1,nov/maxN*100)}%"></div></div></div>`}).join("");
+
+const ids=["base","grow","turns","outp","hit","pIn","pCa","pOut"];
+const def={};ids.forEach(i=>def[i]=$(i).value);
+const s=$("chart");let series=null;
+function calc(){
+ const b=+$("base").value,gr=+$("grow").value,n=+$("turns").value,o=+$("outp").value,h=+$("hit").value/100;
+ const pi=+$("pIn").value||0,pc=+$("pCa").value||0,po=+$("pOut").value||0;
+ $("oBase").textContent=fmtT(b);$("oGrow").textContent=fmtT(gr);$("oTurns").textContent=n;$("oOut").textContent=fmtT(o);$("oHit").textContent=Math.round(h*100)+"%";
+ let cNo=0,cYes=0,tin=0;const a=[],z=[];
+ for(let t=0;t<n;t++){const ctx=b+gr*t;tin+=ctx;
+  const out=o/1e6*po;
+  cNo+=ctx/1e6*pi+out;
+  const hh=t===0?0:h;cYes+=ctx*(1-hh)/1e6*pi+ctx*hh/1e6*pc+out;
+  a.push(cNo);z.push(cYes)}
+ const outTot=o*n/1e6*po;
+ $("tNo").textContent=money(cNo);$("tYes").textContent=money(cYes);$("tTok").textContent=fmtT(Math.round(tin));
+ $("worked").textContent=`${n} turns re-send ${fmtT(Math.round(tin))} input tokens in total, while the agent writes only ${fmtT(o*n)}. Writing costs ${money(outTot)} of the bill. Caching cuts the total ${cYes>0?(cNo/cYes).toFixed(1):"–"}×. The first turn is never cached.`;
+ series={a,z};draw();
+}
+function draw(){
+ if(!series)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const m={l:W<520?44:56,r:W<520?70:96,t:16,b:30},n=series.a.length,mx=Math.max(...series.a)||1;
+ const x=i=>m.l+(n<2?0:i/(n-1))*(W-m.l-m.r),y=v=>H-m.b-v/mx*(H-m.t-m.b);
+ const path=arr=>arr.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1)).join("");
+ const ticks=[0,.5,1].map(f=>f*mx);
+ let h=ticks.map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${money(v)}</text>`).join("");
+ h+=`<text x="${m.l}" y="${H-8}">turn 1</text><text x="${W-m.r}" y="${H-8}" text-anchor="end">turn ${n}</text>`;
+ h+=`<path d="${path(series.a)}" fill="none" stroke="var(--red)" stroke-width="3"/><path d="${path(series.z)}" fill="none" stroke="var(--slate)" stroke-width="3"/>`;
+ h+=`<text x="${W-m.r+8}" y="${y(series.a[n-1])+4}" style="fill:var(--red)">no cache</text><text x="${W-m.r+8}" y="${Math.min(H-m.b,Math.max(y(series.z[n-1])+4,y(series.a[n-1])+22))}" style="fill:var(--slate)">cached</text>`;
+ s.innerHTML=h;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+ids.forEach(i=>$(i).addEventListener("input",calc));
+const setP=(a,b,c)=>{$("pIn").value=a;$("pCa").value=b;$("pOut").value=c;calc()};
+$("prA").addEventListener("click",()=>setP(.15,.015,.60));
+$("prB").addEventListener("click",()=>setP(5,.5,25));
+$("prR").addEventListener("click",()=>{ids.forEach(i=>$(i).value=def[i]);calc()});
+calc();
+}
+</script>
+</body>
+</html>

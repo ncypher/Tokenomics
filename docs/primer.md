@@ -1,0 +1,43 @@
+# Tokenomics primer
+
+Shared reference so every illustration uses the same numbers.
+
+## Conversions (English, rough ±20%)
+
+- 1 token ≈ 0.75 words (≈ 4 characters)
+- 1M tokens ≈ 750,000 words ≈ 1,500 single-spaced pages ≈ 2,500 paperback pages ≈ 7–8 novels
+- 1M tokens ≈ 83 hours of speech (150 words/min)
+- 1M tokens ≈ 70k–120k lines of code (~8–14 tokens/line)
+- Yardsticks: The Hobbit ~127k · Moby-Dick ~280k · Lord of the Rings trilogy ~640k · War and Peace ~780k · King James Bible ~1.04M · all 7 Harry Potter books ~1.45M tokens
+
+Tokenizers differ by model family; non-English text, names, numbers and code usually take more tokens per word.
+
+## The three meters
+
+- **Input:** everything sent to the model on a call: system prompt, files, the full conversation so far.
+- **Cached input:** an unchanged prefix the provider kept warm from a recent call. Often ~10% of the input price. Any change early in the context breaks it, and it expires after minutes idle. Some providers also charge to write the cache.
+- **Output:** what the model writes. Typically 4–5× the input price.
+
+## Example price set A (Cloudflare listing, Dec 2026)
+
+| Meter | $ per 1M tokens | What $1 buys |
+|---|---:|---:|
+| Input | 0.15 | ~50 novels read |
+| Cached input | 0.015 | ~500 novels re-read |
+| Output | 0.60 | ~12.5 novels written |
+
+(Novel = 100,000 words ≈ 133,000 tokens.)
+
+## Key insight for agent work
+
+Agents re-send the whole context every turn, so input dominates the bill.
+
+Example: 30k starting context, +2k per turn, 60 turns, 800 tokens written per turn → ~5.3M input tokens vs 48k output. At price set A: ~$0.83 without caching, ~$0.18 at a 90% cache hit rate.
+
+Context hygiene therefore has two levers: keep the prefix stable (cache hits) and keep the context short (fewer tokens re-sent).
+
+## Ideas queue
+
+- **Tom bench:** does a model's hard-task score predict its quality on easy, everyday tasks? Run cheap models against real work.
+- **Context hygiene:** what a clear or summarise-and-restart saves over a long session.
+- **Price per outcome:** cost of a finished task across models, not cost per token.
