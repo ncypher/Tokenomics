@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Exchange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful everyday explainer, same family as "A million tokens"
+   IDEA a currency-exchange board: trade tokens one-for-one into rice, sugar, Oreos, pennies, seconds, steps
+   PICTURE a field of drawn objects (sacks, spoons, cookies, coins...) counted out to match the amount
+   COLOUR white, ink #121212, red #e3120b, slate #2e6f8e, pale #e3ecf0 panels; each unit adds one material colour
+   TYPE Source Serif 4 600/700 + Inter
+   LAYOUT laptop: title, then picture panel left with controls right; phone: title, picture, controls, table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#555c61,#9fb0b9);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#6fb6d6);--panel:light-dark(#e3ecf0,#1a2830);--rule:light-dark(#d4dde2,#2a3c46);--mat:#c9a25a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px);max-width:20ch}
+h2{font-size:clamp(24px,3vw,34px);max-width:30ch}
+p{margin:.6em 0;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;margin-bottom:14px}
+.lede{font-size:18px;color:var(--mute);margin-top:12px}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:start}
+.board{background:var(--panel);padding:clamp(16px,2.5vw,28px)}
+.eq{font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:clamp(26px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.eq .t{color:var(--red)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;margin-bottom:10px;border:1px solid var(--rule);background:var(--bg)}
+.field{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px;margin:20px 0 10px;min-height:120px;align-content:start}
+.field svg{width:100%;aspect-ratio:1;display:block}
+.field .part{opacity:.35}
+.each{font-size:13px;color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-top:16px}
+.facts div{border-top:3px solid var(--ink);padding-top:6px;background:transparent}
+.facts b{display:block;font:700 24px "Source Serif 4",Georgia,serif;line-height:1.15}
+.facts span{font-size:14px;color:var(--mute)}
+.ctl{display:grid;gap:20px}
+.ctl h3{font-size:15px;font-weight:600;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:22px;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,input:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.amt{font:700 30px "Source Serif 4",Georgia,serif;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--red);height:28px}
+.prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prices label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.prices input{width:100%;font:16px Inter,sans-serif;padding:9px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.paid{background:var(--ink);color:var(--bg);padding:16px}
+.paid b{font:700 26px "Source Serif 4",Georgia,serif;white-space:nowrap}
+.alt{background:var(--panel)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:18px;background:var(--bg)}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sel td{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.note{font-size:13px;color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.field{gap:4px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+@media(prefers-reduced-motion:no-preference){.field svg{animation:pop .35s ease-out both}@keyframes pop{from{transform:scale(.4);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <span class="tab">Tokenomics, no. 2</span>
+  <h1>Trade your tokens one-for-one for things you can hold</h1>
+  <p class="lede">A token isn't a grain of anything, but your gut understands piles better than exponents. Pick an amount, pick a currency, and see the heap.</p>
+
+  <div class="main">
+    <div class="board" aria-live="polite">
+      <span class="tag" id="tag"></span>
+      <div class="eq" id="eq"></div>
+      <div class="field" id="field" role="img"></div>
+      <div class="each" id="each"></div>
+      <div class="facts" id="facts"></div>
+    </div>
+    <div class="ctl">
+      <div>
+        <h3>How many tokens</h3>
+        <div class="amt" id="amtOut"></div>
+        <input id="amt" type="range" min="100" max="1000" step="1" value="600" aria-label="Token amount, logarithmic">
+        <div class="chips" id="amtChips"></div>
+      </div>
+      <div>
+        <h3>Exchange into</h3>
+        <div class="chips" id="unitChips"></div>
+      </div>
+      <div>
+        <h3>What the tokens themselves cost</h3>
+        <div class="prices">
+          <label for="pIn">Input $ per million<input id="pIn" type="number" min="0" step="any" value="0.15"></label>
+          <label for="pOut">Output $ per million<input id="pOut" type="number" min="0" step="any" value="0.60"></label>
+        </div>
+      </div>
+      <div class="paid" id="paid"></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="band alt"><div class="wrap">
+  <h2 id="tblH">The same pile of tokens in every currency</h2>
+  <div class="scroll"><table class="stack" id="tbl">
+    <thead><tr><th>One token = one</th><th>The pile</th><th>For scale</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="note">Everything here is approximate and per typical item: a long-grain rice grain ≈ 25 mg, a sugar crystal ≈ 0.2 mg, a medium beach-sand grain ≈ 0.17 mg (0.5 mm), an Oreo ≈ 11.3 g and about 1 cm thick at 53 kcal, a US penny 2.5 g and 1.52 mm thick, a walking step ≈ 0.76 m. The beach-sand total is a widely quoted rough estimate, not a measurement.</p>
+</div></section>
+
+<footer class="band"><div class="wrap"><a href="../" style="color:inherit">All Tokenomics illustrations</a> · 1 token ≈ 0.75 English words. Prices are an example listing, not a quote.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=(v,d=0)=>v.toLocaleString("en-US",{maximumFractionDigits:d});
+const sig=v=>v>=100?nf(v):v>=10?nf(v,1):v>=1?nf(v,2):v>=0.01?nf(v,2):v.toPrecision(2);
+const big=v=>v>=1e18?sig(v/1e18)+" quintillion":v>=1e15?sig(v/1e15)+" quadrillion":v>=1e12?sig(v/1e12)+" trillion":v>=1e9?sig(v/1e9)+" billion":v>=1e6?sig(v/1e6)+" million":sig(v);
+const mass=g=>g>=1e6?sig(g/1e6)+" tonnes":g>=1000?sig(g/1000)+" kg ("+sig(g/453.6)+" lb)":sig(g)+" g";
+const len=m=>m>=1000?sig(m/1000)+" km ("+sig(m/1609)+" mi)":m>=1?sig(m)+" m":sig(m*100)+" cm";
+const vol=ml=>ml>=1e6?sig(ml/1e6)+" m³":ml>=1000?sig(ml/1000)+" litres":sig(ml)+" ml";
+const dur=s=>s>=31557600?sig(s/31557600)+" years":s>=86400?sig(s/86400)+" days":s>=3600?sig(s/3600)+" hours":s>=60?sig(s/60)+" minutes":sig(s)+" seconds";
+const money=v=>v>=1?"$"+nf(v,2):v>=0.01?nf(v*100,1)+"¢":nf(v*100,4)+"¢";
+const plural=(n,o)=>Math.abs(n-1)<1e-9?o.n:o.p;
+
+/* glyphs: one drawn object per unit, 40x40 */
+const G={
+ sack:`<path d="M12 9 Q20 4 28 9 L26 13 Q34 18 33 30 Q32 37 20 37 Q8 37 7 30 Q6 18 14 13Z" fill="#e8dcc0" stroke="#8a7650" stroke-width="1.6"/><path d="M14 13 Q20 16 26 13" fill="none" stroke="#8a7650" stroke-width="1.6"/><path d="M13 27h14" stroke="#c9a25a" stroke-width="3"/>`,
+ spoon:`<ellipse cx="13" cy="14" rx="9" ry="7" fill="#c9ced3" stroke="#6b737a" stroke-width="1.5"/><ellipse cx="13" cy="13" rx="6" ry="4" fill="#fff"/><path d="M19 18 L35 34" stroke="#6b737a" stroke-width="4" stroke-linecap="round"/>`,
+ cola:`<path d="M15 4h10v5l3 6v20q0 3-3 3H15q-3 0-3-3V15l3-6Z" fill="#5a2a1a" stroke="#2b120a" stroke-width="1.4"/><rect x="12" y="19" width="16" height="8" fill="#e3120b"/><rect x="15" y="2" width="10" height="4" rx="1" fill="#e3120b"/>`,
+ cup:`<path d="M9 12h22l-3 23H12Z" fill="#e7c98f" stroke="#9c7a3c" stroke-width="1.6"/><path d="M10 18h20" stroke="#9c7a3c" stroke-width="1"/>`,
+ bucket:`<path d="M7 11h26l-3 25H10Z" fill="#e7c98f" stroke="#7d6232" stroke-width="1.6"/><path d="M7 11 Q20 0 33 11" fill="none" stroke="#555" stroke-width="1.8"/><path d="M8 17h24" stroke="#c9a25a" stroke-width="3"/>`,
+ truck:`<rect x="3" y="12" width="22" height="15" fill="#f2b705" stroke="#6b5200" stroke-width="1.4"/><path d="M5 12 Q14 4 23 12" fill="#e7c98f"/><rect x="25" y="17" width="11" height="10" fill="#2e6f8e"/><circle cx="10" cy="31" r="4" fill="#222"/><circle cx="30" cy="31" r="4" fill="#222"/>`,
+ oreo:`<circle cx="20" cy="20" r="16" fill="#2a1e1a"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#4a3a33" stroke-width="1.6"/><circle cx="20" cy="20" r="6" fill="none" stroke="#4a3a33" stroke-width="1.6"/><path d="M6 24 Q20 30 34 24" stroke="#f4f1ea" stroke-width="2.4" fill="none"/>`,
+ pack:`<rect x="4" y="11" width="32" height="18" rx="3" fill="#1d4fa3"/><circle cx="12" cy="20" r="5" fill="#2a1e1a"/><rect x="19" y="17" width="14" height="5" fill="#fff"/>`,
+ coin:`<circle cx="20" cy="20" r="15" fill="#c06a33" stroke="#7d3f18" stroke-width="1.6"/><circle cx="20" cy="20" r="10" fill="none" stroke="#e39a64" stroke-width="1.2"/><path d="M17 15h6M20 15v11" stroke="#7d3f18" stroke-width="1.8"/>`,
+ bill:`<rect x="3" y="11" width="34" height="18" rx="2" fill="#7fae7a" stroke="#3f6b3b" stroke-width="1.4"/><circle cx="20" cy="20" r="5" fill="#cfe3c5" stroke="#3f6b3b"/>`,
+ clock:`<circle cx="20" cy="20" r="15" fill="#fff" stroke="#121212" stroke-width="2"/><path d="M20 10v10l7 4" stroke="#e3120b" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+ cal:`<rect x="6" y="8" width="28" height="27" rx="2" fill="#fff" stroke="#121212" stroke-width="1.8"/><rect x="6" y="8" width="28" height="8" fill="#e3120b"/><text x="20" y="31" text-anchor="middle" font-size="12" font-family="Inter,sans-serif" font-weight="600" fill="#121212">31</text>`,
+ shoe:`<path d="M5 27 Q6 18 12 17 L18 12 Q22 18 30 20 Q36 22 36 27 Q36 31 31 31 H8 Q5 31 5 27Z" fill="#2e6f8e" stroke="#163b4d" stroke-width="1.5"/><path d="M5 28h31" stroke="#fff" stroke-width="2"/>`
+};
+
+/* units: per-item physics + display groups (largest group with count >= 1 wins) */
+const U=[
+ {k:"rice",n:"Grain of rice",s:{n:"grain of rice",p:"grains of rice"},tag:"Virtue",g:.025,
+  groups:[{n:"cup of uncooked rice",p:"cups of uncooked rice",per:7400,ic:"cup"},{n:"50-lb sack of rice",p:"50-lb sacks of rice",per:907000,ic:"sack"}],
+  facts:t=>[[mass(t*.025),"total weight"],[big(t*.025/60),"bowls of cooked rice (60 g dry each)"]]},
+ {k:"sugar",n:"Crystal of sugar",s:{n:"sugar crystal",p:"sugar crystals"},tag:"Vice",g:.0002,
+  groups:[{n:"teaspoon of sugar",p:"teaspoons of sugar",per:21000,ic:"spoon"},{n:"20-oz cola's worth of sugar",p:"20-oz colas' worth of sugar",per:325000,ic:"cola"}],
+  facts:t=>[[mass(t*.0002),"of sugar"],[big(t*.0002/4.2),"teaspoons"]]},
+ {k:"sand",n:"Grain of sand",s:{n:"grain of sand",p:"grains of sand"},tag:"Hourglass",g:.00017,
+  groups:[{n:"cup of beach sand",p:"cups of beach sand",per:2.2e6,ic:"cup"},{n:"5-gallon bucket of sand",p:"5-gallon buckets of sand",per:1.78e8,ic:"bucket"},{n:"dump-truck load of sand",p:"dump-truck loads of sand",per:9.4e10,ic:"truck"}],
+  facts:t=>[[vol(t*.00017/1.6),"of sand"],[(t/7.5e18*100).toPrecision(2)+"%","of every grain on Earth's beaches (~7.5 quintillion)"]]},
+ {k:"oreo",n:"Oreo cookie",s:{n:"Oreo",p:"Oreos"},tag:"Vice",g:11.3,
+  groups:[{n:"Oreo",p:"Oreos",per:1,ic:"oreo"},{n:"family-size pack of Oreos",p:"family-size packs of Oreos",per:36,ic:"pack"}],
+  facts:t=>[[len(t*.01),"stacked "+(t*.01>=8849?"("+sig(t*.01/8849)+"× Everest)":t*.01>=381?"("+sig(t*.01/381)+"× the Empire State Building)":"high")],[mass(t*11.3),"of cookies"],[big(t*53/2000/365),"years of eating nothing else (53 kcal each)"]]},
+ {k:"penny",n:"Penny",s:{n:"penny",p:"pennies"},tag:"Price check",g:2.5,
+  groups:[{n:"penny",p:"pennies",per:1,ic:"coin"},{n:"$100 bill's worth of pennies",p:"$100 bills' worth of pennies",per:10000,ic:"bill"}],
+  facts:t=>[[money(t*.01),"if each token cost a penny"],[len(t*.00152),"coin stack"],[mass(t*2.5),"of copper-plated zinc"]]},
+ {k:"sec",n:"Second",s:{n:"second",p:"seconds"},tag:"Time",
+  groups:[{n:"minute",p:"minutes",per:60,ic:"clock"},{n:"day",p:"days",per:86400,ic:"cal"},{n:"year",p:"years",per:31557600,ic:"cal"}],
+  facts:t=>[[dur(t),"reading one token per second"],[dur(t/100),"at 100 tokens a second, a fast model writing"]]},
+ {k:"step",n:"Walking step",s:{n:"step",p:"steps"},tag:"Virtue",
+  groups:[{n:"10,000-step day",p:"10,000-step days",per:10000,ic:"shoe"},{n:"walk across the US (≈4,000 km)",p:"walks across the US (≈4,000 km)",per:5.26e6,ic:"shoe"}],
+  facts:t=>[[len(t*.76),"walked"],[big(t/10000),"days of hitting 10,000 steps"]]}
+];
+const A=[{n:"A tweet",t:50},{n:"A novel",t:133000},{n:"1 million",t:1e6},{n:"A 60-turn agent session",t:5.34e6},{n:"A heavy month of agents",t:1e8},{n:"A billion",t:1e9}];
+let T=1e6,cur="rice";
+const toR=t=>Math.round(Math.log10(t)*100),fromR=r=>{const v=10**(r/100);const m=10**Math.floor(Math.log10(v));return Math.round(v/m*100)/100*m};
+
+/* smallest group whose pile fits in 150 pictures; else the biggest group */
+const pickG=u=>u.groups.find(x=>T/x.per<=150)||u.groups[u.groups.length-1];
+$("unitChips").innerHTML=U.map(u=>`<button class="chip" type="button" data-k="${u.k}" aria-pressed="false">${u.n}</button>`).join("");
+$("amtChips").innerHTML=A.map(a=>`<button class="chip" type="button" data-t="${a.t}">${a.n}</button>`).join("");
+const tokTxt=t=>t>=1e6?big(t)+" tokens":nf(t)+" tokens";
+
+function render(){
+ const u=U.find(x=>x.k===cur);
+ document.querySelectorAll("#unitChips .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===cur));
+ document.querySelectorAll("#amtChips .chip").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===T));
+ $("amtOut").textContent=tokTxt(T);
+ const gp=pickG(u),cnt=T/gp.per,cap=150;
+ $("field").style.gridTemplateColumns=`repeat(auto-fill,minmax(${cnt<=12?76:cnt<=40?54:32}px,1fr))`;
+ $("tag").textContent=u.tag;
+ $("eq").innerHTML=`<span class="t">${tokTxt(T)}</span> = ${big(T)} ${plural(T,u.s)}, or ${sig(cnt)} ${plural(cnt,gp)}`;
+ let icons,each="";
+ if(cnt<=cap){const whole=Math.floor(cnt),fr=cnt-whole;icons=Array(whole).fill(1);if(fr>.02||whole===0)icons.push(Math.max(fr,.05))}
+ else{icons=Array(cap).fill(1);each=`Each picture = ${sig(cnt/cap)} ${plural(cnt/cap,gp)}.`}
+ if(!each)each=`Each picture = one ${gp.n}`+(cnt<1?`. You have ${(cnt*100).toPrecision(2)}% of one.`:".");
+ $("field").innerHTML=icons.map((f,i)=>`<svg viewBox="0 0 40 40" class="${f<1?"part":""}" style="animation-delay:${Math.min(i*6,600)}ms">${G[gp.ic]}</svg>`).join("");
+ $("field").setAttribute("aria-label",`${sig(cnt)} ${plural(cnt,gp)}`);
+ $("each").textContent=each;
+ $("facts").innerHTML=u.facts(T).map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join("");
+ const pi=parseFloat($("pIn").value)||0,po=parseFloat($("pOut").value)||0;
+ const pr=u.k==="penny"?`<br><span style="font-size:14px">As pennies that pile is worth ${money(T*.01)}. ${pi>0?"The real price is "+nf(1e4/pi)+"× less.":"At $0 it costs nothing."}</span>`:"";
+ $("paid").innerHTML=`Reading ${tokTxt(T)} costs <b>${money(T/1e6*pi)}</b>. Having a model write them costs <b>${money(T/1e6*po)}</b>.${pr}`;
+ $("tblH").textContent=`The same ${tokTxt(T)} in every currency`;
+ $("tbl").tBodies[0].innerHTML=U.map(x=>{const g2=pickG(x);const f=x.facts(T)[0];
+  return `<tr class="${x.k===cur?"sel":""}"><td data-l="One token =">${x.n}</td><td class="n" data-l="Pile">${sig(T/g2.per)} ${plural(T/g2.per,g2)}</td><td data-l="Scale">${f[0]} ${f[1]}</td></tr>`}).join("");
+}
+$("amt").value=toR(T);
+$("amt").addEventListener("input",e=>{T=fromR(+e.target.value);render()});
+$("amtChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;T=+b.dataset.t;$("amt").value=toR(T);render()});
+$("unitChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cur=b.dataset.k;render()});
+["pIn","pOut"].forEach(i=>$(i).addEventListener("input",render));
+render();
+}
+</script>
+</body>
+</html>

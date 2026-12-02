@@ -36,6 +36,13 @@ Example: 30k starting context, +2k per turn, 60 turns, 800 tokens written per tu
 
 Context hygiene therefore has two levers: keep the prefix stable (cache hits) and keep the context short (fewer tokens re-sent).
 
+## Physical exchange rates (one token = one item)
+
+Used by illustration 2. Approximate per-item values:
+rice grain 25 mg · sugar crystal 0.2 mg · beach-sand grain 0.17 mg (0.5 mm) · Oreo 11.3 g, ~1 cm, 53 kcal · US penny 2.5 g, 1.52 mm · walking step 0.76 m.
+
+At 1M tokens: ~25 kg of rice (about a 50-lb sack) · ~200 g of sugar (48 teaspoons, ~3 colas) · under half a cup of sand · a ~10 km stack of Oreos (taller than Everest) · $10,000 in pennies, 1.5 km tall · 11.6 days of seconds · ~760 km of walking.
+
 ## Ideas queue
 
 - **Tom bench:** does a model's hard-task score predict its quality on easy, everyday tasks? Run cheap models against real work.

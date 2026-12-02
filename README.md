@@ -8,13 +8,15 @@ Shareable illustrations that make LLM token pricing tangible.
 
 | # | Illustration | What it shows |
 |---|---|---|
-| 1 | [A million tokens](million-tokens/) | 1M tokens as a 1,000-square grid with books for scale, the three price meters (input, cached input, output), and an agent-session calculator showing why re-sent context dominates the bill. |
+| 1 | [A million tokens](million-tokens/) | 1M tokens as a 1,000-square grid with books for scale, adjustable input / cached / output prices that drive every number, and an agent-session calculator showing why re-sent context dominates the bill. |
+| 2 | [Token exchange](token-exchange/) | Tokens traded one-for-one into rice, sugar, sand, Oreos, pennies, seconds and steps, with adjustable amount and price. |
 
 ## Layout
 
 ```
 index.html              landing page listing every illustration
 million-tokens/         illustration 1 (self-contained HTML, no build step)
+token-exchange/         illustration 2
 docs/primer.md          shared numbers: conversions, example prices, key insights
 .nojekyll               serve files as-is on GitHub Pages
 ```
