@@ -43,6 +43,16 @@ rice grain 25 mg · sugar crystal 0.2 mg · beach-sand grain 0.17 mg (0.5 mm) ·
 
 At 1M tokens: ~25 kg of rice (about a 50-lb sack) · ~200 g of sugar (48 teaspoons, ~3 colas) · under half a cup of sand · a ~10 km stack of Oreos (taller than Everest) · $10,000 in pennies, 1.5 km tall · 11.6 days of seconds · ~760 km of walking.
 
+## Energy per token (illustration 3)
+
+No provider publishes joules per token, so work back from per-prompt figures:
+- Google: median Gemini app text prompt 0.24 Wh (May 2025, includes idle capacity and cooling); 0.10 Wh counting chips only.
+- Epoch AI: ~0.3 Wh for a typical GPT-4o ChatGPT query (Feb 2025). OpenAI's CEO later gave 0.34 Wh as the average.
+- Lab measurement: ~1.7 J per generated token on GPUs in one 2025 study.
+
+Working range for a written token: lean 0.3 J · typical 1.5 J · heavy 6 J (reasoning, big models, small batches). Reading assumed at a tenth of that.
+At 1.5 J: 1M written tokens ≈ 1.5 MJ ≈ 0.42 kWh ≈ 28 phone charges ≈ 4 kettle boils. At $0.10/kWh that's ~4¢ of electricity against a $0.60 listed price (~7%).
+
 ## Ideas queue
 
 - **Tom bench:** does a model's hard-task score predict its quality on easy, everyday tasks? Run cheap models against real work.

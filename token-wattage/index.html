@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Wattage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer, same family as nos. 1 and 2
+   IDEA an energy ladder: rungs from a static spark to a lightning bolt, with your tokens slotted onto their rung
+   PICTURE the ladder itself, each rung a log-scaled bar, your tokens' row in red
+   COLOUR white, ink #121212, red #e3120b for your tokens, slate #2e6f8e rungs, pale #e3ecf0 panels
+   TYPE Source Serif 4 600/700 + Inter
+   LAYOUT laptop: title, then ladder left with readout and controls right; phone: title, readout, ladder, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#555c61,#9fb0b9);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#6fb6d6);--panel:light-dark(#e3ecf0,#1a2830);--rule:light-dark(#d4dde2,#2a3c46)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px);max-width:22ch}
+h2{font-size:clamp(24px,3vw,34px);max-width:30ch}
+p{margin:.6em 0;max-width:68ch}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;margin-bottom:14px}
+.lede{font-size:18px;color:var(--mute);margin-top:12px}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:start}
+.ladder{display:grid;gap:3px}
+.rung{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.5em;gap:12px;align-items:center;padding:5px 0;font-size:15px}
+.rung .bar{height:16px;background:var(--panel);position:relative}
+.rung .bar i{position:absolute;inset:0 auto 0 0;background:var(--slate)}
+.rung .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.rung.you{background:color-mix(in srgb,var(--red) 10%,transparent);font-weight:600;padding:9px 6px;margin:4px -6px}
+.rung.you .bar{height:24px}.rung.you .bar i{background:var(--red)}.rung.you .v{color:var(--red);font-weight:600}
+.rung.ref .bar i{background:color-mix(in srgb,var(--slate) 45%,transparent)}
+.axis{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.5em;gap:12px;font-size:13px;color:var(--mute);margin-top:6px}
+.axis span:nth-child(2){display:flex;justify-content:space-between}
+.read{background:var(--panel);padding:20px}
+.big{font:700 clamp(34px,5vw,54px)/1 "Source Serif 4",Georgia,serif;letter-spacing:-.02em;color:var(--red)}
+.sub{font-size:17px;margin:8px 0 14px}
+.eqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.eqs div{border-top:3px solid var(--ink);padding-top:6px}
+.eqs b{display:block;font:700 22px "Source Serif 4",Georgia,serif;white-space:nowrap}
+.eqs span{font-size:14px;color:var(--mute)}
+.ctl{display:grid;gap:18px;margin-top:20px}
+.ctl h3{font-size:15px;font-weight:600;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.ctl h3 output{font-weight:500;color:var(--mute);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:22px;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,input:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--red);height:28px}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.prices label{display:grid;gap:4px;font-size:13px;font-weight:500}
+.prices input{width:100%;font:16px Inter,sans-serif;padding:9px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.alt{background:var(--panel)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px}
+.money{display:grid;gap:14px}
+.mrow .lab{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:6px}
+.mrow .lab b{white-space:nowrap}
+.track{height:30px;background:var(--bg)}
+.fill{height:100%;background:var(--ink)}.fill.e{background:var(--red)}
+.note{font-size:13px;color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.main,.split{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+@media(max-width:600px){.rung,.axis{grid-template-columns:minmax(0,9em) minmax(0,1fr) 5.5em;gap:8px;font-size:13px}.prices{grid-template-columns:minmax(0,1fr)}.eqs b{font-size:19px}}
+@media(prefers-reduced-motion:no-preference){.rung .bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <span class="tab">Tokenomics, no. 3</span>
+  <h1>A written token costs about a joule and a half: the energy to lift an apple shoulder-high</h1>
+  <p class="lede">Every token is a tiny burst of electricity in a data centre. A million written tokens is roughly four kettles boiled. Here is where your tokens sit on the ladder from a static spark to a lightning bolt.</p>
+
+  <div class="main">
+    <div>
+      <div class="ladder" id="ladder" role="list"></div>
+      <div class="axis"><span></span><span><span>1 mJ</span><span>1 kJ</span><span>1 MJ</span><span>1 GJ</span></span><span></span></div>
+      <p class="note">Bars use a logarithmic scale: each step right is 1,000× more energy. Faded rungs are published per-prompt figures for AI assistants.</p>
+    </div>
+    <div class="side">
+      <div class="read" aria-live="polite">
+        <div class="big" id="eBig"></div>
+        <div class="sub" id="eSub"></div>
+        <div class="eqs" id="eqs"></div>
+      </div>
+      <div class="ctl">
+        <div>
+          <h3><label for="amt">How many tokens</label><output id="oAmt"></output></h3>
+          <input id="amt" type="range" min="0" max="900" step="1" value="600">
+          <div class="chips" id="amtChips"></div>
+        </div>
+        <div>
+          <h3><label for="share">Share that the model writes</label><output id="oShare"></output></h3>
+          <input id="share" type="range" min="0" max="100" step="1" value="100">
+          <p class="note" style="margin:4px 0 0">Reading is done in parallel and costs far less energy per token; this page assumes a tenth of a written token.</p>
+        </div>
+        <div>
+          <h3><label for="jpt">Energy per written token</label><output id="oJpt"></output></h3>
+          <input id="jpt" type="range" min="0" max="200" step="1" value="0">
+          <div class="chips" id="jChips"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></header>
+
+<section class="band alt"><div class="wrap">
+  <h2 id="mH">The electricity is a small slice of what you pay</h2>
+  <div class="split">
+    <div>
+      <p>The price of a token covers the chips, the building, the staff, the research and the margin, as well as the power. Compare the electricity for this many tokens with the listed price, at the rates below.</p>
+      <div class="prices">
+        <label for="kwh">Electricity $ per kWh<input id="kwh" type="number" min="0" step="any" value="0.10"></label>
+        <label for="pIn">Input $ per million<input id="pIn" type="number" min="0" step="any" value="0.15"></label>
+        <label for="pOut">Output $ per million<input id="pOut" type="number" min="0" step="any" value="0.60"></label>
+      </div>
+      <p class="note">$0.10 per kWh is an assumed industrial rate. Token prices start at Tom's example listing.</p>
+    </div>
+    <div class="money" id="money"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Where the joule-and-a-half comes from</h2>
+  <div class="split">
+    <div>
+      <p>Nobody publishes an exact figure per token, so this page works back from per-prompt numbers. Google measured the median Gemini app text prompt at 0.24 watt-hours in May 2025, counting chips, host machines, idle capacity and cooling. Epoch AI estimated about 0.3 Wh for a typical ChatGPT query, and OpenAI's CEO later gave 0.34 Wh as an average.</p>
+      <p>If a typical answer is a few hundred tokens, 0.24 Wh (864 joules) works out to roughly 1–3 joules per written token with overhead included. Lab measurements land in the same range, around 1.7 J per generated token in one recent GPU study, with large models lower when heavily batched and reasoning work higher.</p>
+    </div>
+    <div>
+      <p><b>Why the range is wide.</b> Bigger models, longer contexts, small batches and reasoning chains all raise energy per token. Efficient serving on new hardware lowers it. Google reported a 33× drop in energy per median prompt over one year.</p>
+      <p><b>What this leaves out.</b> Training the model, building the hardware, and the water used for cooling are separate costs.</p>
+      <p class="note">Sources: <a href="https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference">Google Cloud, measuring the environmental impact of AI inference</a> · <a href="https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use">Epoch AI, how much energy does ChatGPT use</a> · <a href="https://arxiv.org/pdf/2512.01644">A systematic characterization of LLM inference on GPUs</a>. Everyday energies are typical values: static shock ~10 mJ, AA battery ~10 kJ, phone charge ~15 Wh, kettle ~0.1 kWh, gallon of gasoline 33.7 kWh, lightning ~1 GJ.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap"><a href="../">All Tokenomics illustrations</a> · Estimates, not measurements. 1 Wh = 3,600 joules.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=(v,d=0)=>v.toLocaleString("en-US",{maximumFractionDigits:d});
+const sig=v=>v>=100?nf(v):v>=10?nf(v,1):v>=1?nf(v,2):v>=0.001?nf(v,3):v.toPrecision(2);
+const big=v=>v>=1e9?sig(v/1e9)+" billion":v>=1e6?sig(v/1e6)+" million":sig(v);
+const J=j=>j>=3.6e9?sig(j/3.6e9)+" MWh":j>=3.6e6?sig(j/3.6e6)+" kWh":j>=36?sig(j/3600)+" Wh":j>=1?sig(j)+" J":sig(j*1000)+" mJ";
+const Jshort=j=>j>=1e9?sig(j/1e9)+" GJ":j>=1e6?sig(j/1e6)+" MJ":j>=1e3?sig(j/1e3)+" kJ":j>=1?sig(j)+" J":sig(j*1000)+" mJ";
+const money=v=>v>=1?"$"+nf(v,2):v>=0.01?nf(v*100,1)+"¢":v>0?nf(v*100,3)+"¢":"0¢";
+const dur=s=>s>=86400*365?sig(s/31557600)+" years":s>=86400?sig(s/86400)+" days":s>=3600?sig(s/3600)+" hours":s>=60?sig(s/60)+" minutes":sig(s)+" seconds";
+
+/* rungs in joules; ref = published per-prompt AI figures */
+const R=[
+ {n:"Static shock from a doorknob",s:"a static shock",j:.01},
+ {n:"Lifting an apple 1 metre",s:"lifting an apple a metre",j:1},
+ {n:"Google Gemini median prompt",j:864,ref:1},
+ {n:"ChatGPT average query",j:1224,ref:1},
+ {n:"AA battery, fully drained",s:"a whole AA battery",j:1e4},
+ {n:"Phone, full charge",s:"a full phone charge",j:5.4e4},
+ {n:"One Oreo of food energy",s:"the food energy in one Oreo",j:2.22e5},
+ {n:"Boiling a full kettle",s:"boiling a full kettle",j:3.6e5},
+ {n:"Human brain for a day",s:"what your brain uses in a day",j:1.73e6},
+ {n:"A day of a US home's electricity",s:"a US home's electricity for a day",j:1.04e8},
+ {n:"A gallon of gasoline",s:"a gallon of gasoline",j:1.21e8},
+ {n:"A lightning bolt",s:"a lightning bolt",j:1e9}
+];
+const A=[{n:"One token",t:1},{n:"A reply",t:500},{n:"A novel",t:133000},{n:"1 million",t:1e6},{n:"Agent session",t:5.34e6},{n:"A billion",t:1e9}];
+const JP=[{n:"Lean, 0.3 J",j:.3},{n:"Typical, 1.5 J",j:1.5},{n:"Heavy, 6 J",j:6}];
+let T=1e6,JPT=1.5;
+const tR=t=>Math.round(Math.log10(t)*100),fR=r=>{const v=10**(r/100),m=10**Math.floor(Math.log10(v));return Math.max(1,Math.round(v/m*100)/100*m)};
+const jR=j=>Math.round((Math.log10(j)+1)*100),jF=r=>+(10**(r/100-1)).toPrecision(2);
+$("amtChips").innerHTML=A.map(a=>`<button class="chip" type="button" data-t="${a.t}">${a.n}</button>`).join("");
+$("jChips").innerHTML=JP.map(a=>`<button class="chip" type="button" data-j="${a.j}">${a.n}</button>`).join("");
+const lo=-3,hi=10,pct=j=>Math.max(1,Math.min(100,(Math.log10(Math.max(j,1e-3))-lo)/(hi-lo)*100));
+
+function render(){
+ const sh=+$("share").value/100,E=T*sh*JPT+T*(1-sh)*JPT*.1,wh=E/3600;
+ $("oAmt").textContent=T>=1e6?big(T)+" tokens":nf(T)+(T===1?" token":" tokens");
+ $("oShare").textContent=Math.round(sh*100)+"% written";
+ $("oJpt").textContent=sig(JPT)+" joules";
+ document.querySelectorAll("#amtChips .chip").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===T));
+ document.querySelectorAll("#jChips .chip").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.j===JPT));
+ const you={n:"Your "+(T>=1e6?big(T):nf(T))+(T===1?" token":" tokens"),j:E,you:1};
+ const rows=[...R,you].sort((a,b)=>a.j-b.j);
+ $("ladder").innerHTML=rows.map(r=>`<div class="rung${r.you?" you":""}${r.ref?" ref":""}" role="listitem"><span>${r.n}</span><span class="bar"><i style="width:${pct(r.j)}%"></i></span><span class="v">${Jshort(r.j)}</span></div>`).join("");
+ $("eBig").textContent=J(E);
+ const near=R.filter(r=>!r.ref).reduce((a,b)=>Math.abs(Math.log10(b.j/E))<Math.abs(Math.log10(a.j/E))?b:a);
+ const ratio=E/near.j;
+ const nm=near.s;
+ const phr=ratio>=0.67&&ratio<=1.5?"close to "+nm:ratio>1?"about "+sig(Math.round(ratio*10)/10)+"× "+nm:"about 1/"+Math.round(1/ratio)+" of "+nm;
+ $("eSub").textContent=`${nf(E,E<10?2:0)} joules, ${phr}.`;
+ const eq=[
+  [sig(E/5.4e4),"phone charges"],
+  [dur(E/10),"of a 10 W LED bulb"],
+  [dur(E/1100),"of a 1,100 W microwave"],
+  [sig(E/2.22e5),"Oreos of food energy"]
+ ];
+ $("eqs").innerHTML=eq.map(e=>`<div><b>${e[0]}</b><span>${e[1]}</span></div>`).join("");
+ const kwh=parseFloat($("kwh").value)||0,pi=parseFloat($("pIn").value)||0,po=parseFloat($("pOut").value)||0;
+ const elec=E/3.6e6*kwh,price=T*sh/1e6*po+T*(1-sh)/1e6*pi,mx=Math.max(elec,price)||1;
+ $("money").innerHTML=[["Listed price for these tokens",price,""],["Electricity to make them",elec,"e"]].map(m=>`<div class="mrow"><div class="lab"><span>${m[0]}</span><b>${money(m[1])}</b></div><div class="track"><div class="fill ${m[2]}" style="width:${Math.max(.5,m[1]/mx*100)}%"></div></div></div>`).join("")+`<p class="note" style="margin:0">${price>0?`Electricity is about ${sig(elec/price*100)}% of the listed price here.`:"With a $0 price there is nothing to compare."}</p>`;
+ $("mH").textContent=price>0&&elec<price?`The electricity is about ${sig(elec/price*100)}% of what you pay`:"Here the electricity costs more than the tokens";
+}
+$("amt").value=tR(T);$("jpt").value=jR(JPT);
+$("amt").addEventListener("input",e=>{T=fR(+e.target.value);render()});
+$("jpt").addEventListener("input",e=>{JPT=jF(+e.target.value);render()});
+$("share").addEventListener("input",render);
+["kwh","pIn","pOut"].forEach(i=>$(i).addEventListener("input",render));
+$("amtChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;T=+b.dataset.t;$("amt").value=tR(T);render()});
+$("jChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;JPT=+b.dataset.j;$("jpt").value=jR(JPT);render()});
+render();
+}
+</script>
+</body>
+</html>

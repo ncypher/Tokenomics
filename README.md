@@ -10,6 +10,7 @@ Shareable illustrations that make LLM token pricing tangible.
 |---|---|---|
 | 1 | [A million tokens](million-tokens/) | 1M tokens as a 1,000-square grid with books for scale, adjustable input / cached / output prices that drive every number, and an agent-session calculator showing why re-sent context dominates the bill. |
 | 2 | [Token exchange](token-exchange/) | Tokens traded one-for-one into rice, sugar, sand, Oreos, pennies, seconds and steps, with adjustable amount and price. |
+| 3 | [Token wattage](token-wattage/) | Energy per token (adjustable range, from published per-prompt figures) on a log ladder from a static shock to lightning, with phone charges, kettles and electricity cost vs. listed price. |
 
 ## Layout
 
@@ -17,6 +18,7 @@ Shareable illustrations that make LLM token pricing tangible.
 index.html              landing page listing every illustration
 million-tokens/         illustration 1 (self-contained HTML, no build step)
 token-exchange/         illustration 2
+token-wattage/          illustration 3
 docs/primer.md          shared numbers: conversions, example prices, key insights
 .nojekyll               serve files as-is on GitHub Pages
 ```
